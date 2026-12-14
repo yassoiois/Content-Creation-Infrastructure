@@ -32,12 +32,16 @@
 |---|---|---|
 | 1 | فكرة + سكريبت | `workflows/01_idea_to_script.md` |
 | 2 | النص يتحول لصوت | `workflows/02_script_to_voice.sh` |
-| 3 | صور / مشاهد | `workflows/04_images.md` |
-| 4 | تجميع الفيديو | `workflows/05_assemble_video.sh` |
-| 5 | تفريغ وكابشن | `workflows/03_transcribe_and_subtitles.sh` |
-| 6 | ترجمة / دبلجة | `workflows/06_translate_voiceover.md` |
+| 3 | تفريغ وكابشن بكلمة ملوّنة | `workflows/03_transcribe_and_subtitles.sh` |
+| 4 | صور / مشاهد (حقيقية أو مولّدة) | `workflows/04_images.md` |
+| 5 | تجميع الفيديو + حركة كاميرا + حرق الترجمة | `workflows/05_assemble_video.sh` |
+| 6 | غلاف 1080×1920 | `workflows/07_cover.sh` |
+| 7 | موسيقى ومؤثرات (اختياري) | `workflows/08_music.md` |
+| 8 | ترجمة / دبلجة | `workflows/06_translate_voiceover.md` |
 
 الترتيب مش إجباري. تقدر تدخل من أي خطوة، وتقدر تعيد خطوة لوحدها من غير ما تعيد اللي قبلها.
+
+**الخطوات 02 و03 و05 هي الخط الأساسي:** سكريبت → صوت → ترجمة → مشاهد → فيديو كامل بترجمة محروقة.
 
 ---
 
@@ -112,19 +116,61 @@ pip install -r workflows/requirements.txt
 
 ---
 
-## إزاي تبدأ في 5 دقايق
+## إزاي تطلع فيديو كامل من الأول
+
+ده المسار اللي بيطلع فيديو شغال، بالأوامر بالظبط:
 
 ```bash
-# 1) نزّل المستودع
+# 1) نزّل المستودع وجهّز المكتبات
 git clone https://github.com/yassoiois/Content-Creation-Infrastructure.git
 cd Content-Creation-Infrastructure
-
-# 2) جهّز مكتبات بايثون
 pip install -r workflows/requirements.txt
+# FFmpeg + خط عربي (مرة واحدة):
+#   لينكس: sudo apt install ffmpeg fonts-noto-core
+#   ماك:   brew install ffmpeg   (وفعّل خط عربي زي Noto Sans Arabic)
 
-# 3) ابدأ من الفكرة
-# افتح workflows/01_idea_to_script.md وامشي على الخطوات
+# 2) اكتب السكريبت
+mkdir -p output/scenes
+cat > output/script.txt <<'TXT'
+تخيل إن الشمس اختفت. دلوقتي.
+بعد تمن دقايق وعشرين ثانية، الأرض هتسيب مدارها وتطير في الفضاء.
+TXT
+
+# 3) السكريبت → صوت (بينزّل موديل الصوت لوحده أول مرة)
+bash workflows/02_script_to_voice.sh output/script.txt output/voice.wav
+
+# 4) الصوت → ترجمة بكلمة ملوّنة (srt + ass)
+bash workflows/03_transcribe_and_subtitles.sh output/voice.wav output/subtitles
+
+# 5) حط 3-6 صور في output/scenes
+#    (شوف workflows/04_images.md — فيه سكربت بينزّل مشاهد حقيقية من ناسا)
+
+# 6) الصور + الصوت + الترجمة → فيديو
+bash workflows/05_assemble_video.sh output/scenes output/voice.wav output/video.mp4 output/subtitles.ass
+
+# 7) الغلاف
+bash workflows/07_cover.sh output/scenes/scene_001.jpg output/cover.png "الشمس|اختفت|فجأة؟"
 ```
+
+**اتجربت فعليًا:** القوالب دي اشتغلت على فيديو 74 ثانية، 1080×1920، 30 فريم/ث، بترجمة عربية محروقة بكلمة ملوّنة (14 ديسمبر 2026).
+
+حاجات لازم تعرفها:
+
+- السكريبت العربي بيتحسب بالكلمات: 100-140 كلمة/دقيقة هو المدى المريح (قالب القناة ~124).
+- الترجمة بتطلع من تفريغ Whisper على الصوت نفسه، فلو كلمة اتفرّغت غلط صحّحها في `.srt` — التوقيت مش هيتأثر.
+- لو مفيش صور في `output/scenes`، الخطوة 05 هتعمل مشاهد بديلة بسيطة عشان متقفش، وهتقولك تنبيه.
+
+---
+
+## تحذير: العربي في الترجمة (bidi/RTL)
+
+دي أكتر حاجة بتتلخبط في فيديوهات العربي، فخد بالك من التلات نقط دي:
+
+1. **متسبقش النص بترتيب يدوي.** libass بيطبّق خوارزمية bidi (عبر fribidi/harfbuzz) على السطر كله لوحده. لو استخدمت `fribidi` أو `arabic_reshaper` قبل ما تكتب الـ.ass، libass هيعكسها تاني والنتيجة تطلع مقلوبة. اكتب الكلمات بترتيبها المنطقي (أول كلمة أولًا) وسيب libass يرتّب.
+2. **التراكب هو العدو الحقيقي.** لو سطرين ترجمة اتفعّلوا في نفس اللحظة، بيتطبعوا فوق بعض وبيتقروا كجملة ملهاش معنى (مثال: «حصلت» من سطر و«تاني» من سطر تاني تطلع «حاجة تاني. حصلت»). `03_transcribe_and_subtitles.sh` بيضمن صفر تراكب وبيطبع لك عدد التراكبات — لازم يبقى 0.
+3. **اتأكد من الخط والمكتبات.** من غير `fonts-noto-core` العربي بيطلع مربعات، ومن غير FFmpeg مبني بـharfbuzz + fribidi الترتيب ممكن يبوظ. الفحص: `ffmpeg -filters | grep -w ass` و`fc-list | grep -i "noto sans arabic"`.
+
+وقبل ما تبعت أي فيديو، **اقرا 4 كادرات على الأقل بنفسك**: خد صورة من الفيديو عند 4 لحظات مختلفة، اقرا السطر من اليمين لليسار، وقارنه بالسكريبت. لو أول كلمة في السكريبت مش على أقصى اليمين، فيه حاجة غلط.
 
 ---
 
