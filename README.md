@@ -116,7 +116,7 @@ pip install -r workflows/requirements.txt
 
 ```bash
 # 1) نزّل المستودع
-git clone https://github.com/<اسم-حسابك>/Content-Creation-Infrastructure.git
+git clone https://github.com/yassoiois/Content-Creation-Infrastructure.git
 cd Content-Creation-Infrastructure
 
 # 2) جهّز مكتبات بايثون
