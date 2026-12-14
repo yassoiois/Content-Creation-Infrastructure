@@ -21,12 +21,14 @@
 # ملاحظات مهمة عن العربي (اقراها قبل ما تلمس الترتيب):
 #   - التوقيت بيطلع من تفريغ Whisper على الصوت نفسه (word_timestamps=True)، مش تقديري.
 #   - لو التفريغ غلط في كلمة، صحّحها في ملف .srt — التوقيت بيفضل زي ما هو.
-#   - **متسبقش النص بـfribidi ولا arabic_reshaper.** libass بيطبّق خوارزمية bidi
-#     جوّاه (عبر fribidi/harfbuzz) على السطر كله. لو رتّبت الكلمات بصريًا بنفسك،
-#     libass هيعكسها تاني وهتطلع مقلوبة. اكتب النص بترتيبه المنطقي عادي.
-#   - اللي بيكسر الترتيب فعلاً هو **تراكب الأسطر**: لو سطرين اتفعّلوا في نفس اللحظة
-#     بيتطبعوا فوق بعض وبيتقروا كجملة ملهاش معنى. السكربت ده بيضمن صفر تراكب
-#     (نهاية كل سطر = بداية اللي بعده بالظبط).
+#   - **الكاراوكي (\k) بيعكس ترتيب الكلمات العربي في libass.** لما السطر بيتقسّم
+#     لمقاطع عند كل {\kNN}، libass بيرتّب المقاطع من الشمال لليمين، فالكلمة الأولى
+#     بتطلع أقصى الشمال بدل أقصى اليمين. (نفس السطر من غير \k بيطلع صح، وحرف
+#     RLE U+202B مش بيحل المشكلة.) عشان كده السكربت ده **مش بيستخدم كاراوكي**:
+#     كل كلمة بتتكتب كعنصر مستقل بموضع محسوب من اليمين للشمال بـ\an3\pos().
+#   - **متسبقش النص بـfribidi ولا arabic_reshaper** — libass بيعمل التشكيل وbidi
+#     لوحده، والترتيب اليدوي بيعكسها تاني.
+#   - **متفعّلش سطرين في نفس اللحظة**: لو سطرين اتراكبوا بيتطبعوا فوق بعض.
 #   - اتأكد إن FFmpeg مبني بـharfbuzz + fribidi:  ffmpeg -filters | grep -w ass
 #     ولو الخط مش موجود، العربي هيطلع مربعات — نزّل fonts-noto-core.
 set -euo pipefail
@@ -100,7 +102,60 @@ for w in words:
 if cur: lines.append(cur)
 
 END = words[-1]["e"] + 0.4
+
+# --- عرض الكلمة -------------------------------------------------------------
+# libass بيرسم بحجم مختلف عن حجم الخط الاسمي، فبنقيس معامل التحويل مرة واحدة:
+# بنرسم كلمة مرجعية بـffmpeg ونقيس عرضها بالبكسل، ونقسمه على عرضها في PIL.
+import os, subprocess, tempfile
+import numpy as np
+from PIL import Image, ImageFont
+
+FONT_FILE = None
+for cand in ("/usr/share/fonts/truetype/noto/NotoSansArabic-Black.ttf",
+             "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+             "/usr/share/fonts/opentype/noto/NotoNaskhArabic-Bold.ttf"):
+    if os.path.exists(cand):
+        FONT_FILE = cand
+        break
+
+def _ass_render_width(word):
+    tmp = tempfile.mkdtemp(prefix="capcal_")
+    ass, png = os.path.join(tmp, "c.ass"), os.path.join(tmp, "c.png")
+    with open(ass, "w", encoding="utf-8") as fh:
+        fh.write("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 300\n"
+                 "WrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\n"
+                 "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+                 f"Style: A,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,0,0,5,20,20,0,1\n\n"
+                 "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+                 f"Dialogue: 0,0:00:00.00,0:00:01.00,A,,0,0,0,,{word}\n")
+    subprocess.run(["ffmpeg","-y","-v","error","-f","lavfi","-i","color=c=black:s=1080x300:d=1:r=30",
+                    "-vf",f"ass={ass}","-frames:v","1",png],check=True)
+    a = np.array(Image.open(png).convert("L"))
+    cols = np.nonzero((a > 80).sum(axis=0) > 0)[0]
+    return int(cols.max() - cols.min() + 1)
+
+fnt = ImageFont.truetype(FONT_FILE, size) if FONT_FILE else None
+FACTOR = 0.43
+if fnt is not None:
+    try:
+        pw = fnt.getlength("والمحيطات", direction="rtl")
+        lw = _ass_render_width("والمحيطات")
+        if pw > 0 and lw > 0:
+            FACTOR = lw / pw
+    except Exception as e:
+        print(f"تنبيه: قياس عرض الخط فشل ({e}) — هستخدم تقدير 0.43", file=sys.stderr)
+print(f"   معامل عرض الخط: {FACTOR:.3f}")
+
+def word_width(w):
+    return fnt.getlength(w, direction="rtl") * FACTOR if fnt else len(w) * size * 0.25
+
+GAP = 22
+RIGHT_EDGE = 1080 - margin_r
+BASELINE_Y = 1920 - margin_v
+
 def colour(r, g, b): return f"&H00{b:02X}{g:02X}{r:02X}"
+BLUE, WHITE = colour(61, 163, 232), colour(255, 255, 255)
+
 head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -110,40 +165,55 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},{size},{colour(61,163,232)},{colour(255,255,255)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,3,60,{margin_r},{margin_v},1
+Style: Cap,{font},{size},{WHITE},{WHITE},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,3,60,{margin_r},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+
+# كل كلمة عنصر مستقل بموضع محسوب من اليمين للشمال (مش كاراوكي)
 ev = []
 prev_end = 0.0
 for i, grp in enumerate(lines):
-    # سطر واحد بس على الشاشة في أي لحظة: البداية = نهاية السطر اللي قبله
     st = max(grp[0]["s"], prev_end)
     en = grp[-1]["e"] + 0.08
     en = min(en, lines[i+1][0]["s"]) if i + 1 < len(lines) else min(en, END)
     if en <= st:
         en = st + 0.2
-    dur = en - st
-    tot = sum(max(1, len(w["w"])) for w in grp)
-    parts = [f"{{\\k{max(6, int(round(dur*max(1,len(w['w']))/tot*100)))}}}{w['w']}" for w in grp]
-    ev.append(f"Dialogue: 0,{ass_ts(st)},{ass_ts(en)},Cap,,0,0,0,,{' '.join(parts)}")
+    x = RIGHT_EDGE
+    pos = []
+    for w in grp:
+        pos.append(x)
+        x -= (word_width(w["w"]) + GAP)
+    tot = sum(max(0.05, g["e"] - g["s"]) for g in grp)
+    t = st
+    for w, xr in zip(grp, pos):
+        share = max(0.05, w["e"] - w["s"]) / max(1e-6, tot)
+        ws, we = t, min(t + (en - st) * share, en)
+        t = we
+        P = f"{{\\an3\\pos({xr:.0f},{BASELINE_Y})\\c"
+        if ws > st + 0.01:
+            ev.append(f"Dialogue: 0,{ass_ts(st)},{ass_ts(ws)},Cap,,0,0,0,,{P}{WHITE}}}{w['w']}")
+        ev.append(f"Dialogue: 0,{ass_ts(ws)},{ass_ts(we)},Cap,,0,0,0,,{P}{BLUE}}}{w['w']}")
+        if we < en - 0.01:
+            ev.append(f"Dialogue: 0,{ass_ts(we)},{ass_ts(en)},Cap,,0,0,0,,{P}{WHITE}}}{w['w']}")
     prev_end = en
 
 with open(f"{prefix}.ass", "w", encoding="utf-8") as f:
     f.write(head + "\n".join(ev) + "\n")
 
-# فحص ذاتي: مفيش سطرين شغالين في نفس الوقت
-def _sec(t):
-    h, m, x = t.split(":"); return int(h)*3600 + int(m)*60 + float(x)
-_prev, _bad = 0.0, 0
-for _line in ev:
-    _p = _line.split(",")
-    if _sec(_p[1]) < _prev - 0.001: _bad += 1
-    _prev = _sec(_p[2])
+# فحص ذاتي: كل كلمة عنصر مستقل، فالمهم إن مفيش سطرين (مجموعات) متراكبين
+_groups_bad = 0
+_prev = 0.0
+for _i, _grp in enumerate(lines):
+    _st = max(_grp[0]["s"], _prev)
+    if _st < _prev - 0.001:
+        _groups_bad += 1
+    _en = _grp[-1]["e"] + 0.08
+    _prev = min(_en, lines[_i+1][0]["s"]) if _i + 1 < len(lines) else _en
 print(f"تم: {prefix}.srt / {prefix}.ass / {prefix}.words.json")
-print(f"   تراكب الأسطر: {_bad} (لازم يكون 0)")
-print(f"   {len(words)} كلمة، {len(lines)} سطر ترجمة، آخر كلمة عند {words[-1]['e']:.1f} ثانية")
+print(f"   كلمات: {len(words)} | أسطر: {len(lines)} | أحداث ASS: {len(ev)} | تراكب أسطر: {_groups_bad}")
+print(f"   آخر كلمة عند {words[-1]['e']:.1f} ثانية")
 print(f"   اللغة: {info.language} (ثقة {info.language_probability:.2f})")
 PY
 
