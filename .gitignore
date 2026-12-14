@@ -1,0 +1,30 @@
+# ملفات مؤقتة ومخرجات
+output/
+outputs/
+*.mp4
+*.wav
+*.mp3
+*.srt
+*.ass
+*.png
+*.jpg
+
+# بيئات بايثون
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# موديلات كبيرة - متترفعش على جيت هاب
+models/
+*.onnx
+*.gguf
+*.safetensors
+*.ckpt
+
+# إعدادات محلية وأسرار - ممنوع تترفع
+.env
+.env.*
+*secret*
+*token*
+credentials*
