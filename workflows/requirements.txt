@@ -1,0 +1,13 @@
+# مكتبات بايثون اللي القوالب بتستخدمها. كلها مجانية ومفتوحة المصدر.
+# التثبيت: pip install -r workflows/requirements.txt
+#
+# من غير أرقام إصدار مقصودة، عشان تاخد آخر نسخة مستقرة.
+# لو حصل تعارض، ثبّت إصدار محدد في بيئة منفصلة (venv).
+
+faster-whisper
+moviepy
+rembg
+Pillow
+argostranslate
+piper-tts
+soundfile
