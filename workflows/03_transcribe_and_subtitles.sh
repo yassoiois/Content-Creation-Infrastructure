@@ -38,6 +38,7 @@ WHISPER_LANG="${WHISPER_LANG:-ar}"
 ASS_FONT="${ASS_FONT:-Noto Sans Arabic}"
 ASS_SIZE="${ASS_SIZE:-158}"
 ASS_MARGIN_V="${ASS_MARGIN_V:-430}"
+ASS_MARGIN_R="${ASS_MARGIN_R:-100}"   # هامش يمين — الترجمة محاذية لليمين مش في النص
 MAX_WORDS="${MAX_WORDS:-3}"
 
 [ -f "$AUDIO" ] || { echo "مش لاقي الصوت: $AUDIO" >&2; exit 1; }
@@ -51,12 +52,12 @@ if command -v fc-list >/dev/null 2>&1; then
   set -o pipefail
 fi
 
-python3 - "$AUDIO" "$PREFIX" "$WHISPER_MODEL" "$WHISPER_LANG" "$ASS_FONT" "$ASS_SIZE" "$ASS_MARGIN_V" "$MAX_WORDS" <<'PY'
+python3 - "$AUDIO" "$PREFIX" "$WHISPER_MODEL" "$WHISPER_LANG" "$ASS_FONT" "$ASS_SIZE" "$ASS_MARGIN_V" "$ASS_MARGIN_R" "$MAX_WORDS" <<'PY'
 import json, re, sys
 from faster_whisper import WhisperModel
 
-audio, prefix, model_size, lang, font, size, margin_v, max_words = sys.argv[1:9]
-size, margin_v, max_words = int(size), int(margin_v), int(max_words)
+audio, prefix, model_size, lang, font, size, margin_v, margin_r, max_words = sys.argv[1:10]
+size, margin_v, margin_r, max_words = int(size), int(margin_v), int(margin_r), int(max_words)
 
 def ts(t):
     h=int(t//3600); m=int((t%3600)//60); s=int(t%60); ms=int(round((t-int(t))*1000))
@@ -109,7 +110,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},{size},{colour(61,163,232)},{colour(255,255,255)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,2,60,60,{margin_v},1
+Style: Cap,{font},{size},{colour(61,163,232)},{colour(255,255,255)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,3,60,{margin_r},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
