@@ -28,3 +28,9 @@ models/
 *secret*
 *token*
 credentials*
+*.pem
+*.key
+id_rsa*
+.DS_Store
+tmp/
+*.log

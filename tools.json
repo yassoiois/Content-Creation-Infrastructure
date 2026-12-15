@@ -1,0 +1,191 @@
+[
+  {
+    "name": "trafilatura",
+    "github_repo": "adbar/trafilatura",
+    "license": "Apache-2.0",
+    "category": "Scripts",
+    "description_ar": "يستخرج النص النظيف من صفحات الويب",
+    "use_ar": "نجمع مادة البحث قبل السكريبت",
+    "ready_on_vm": false
+  },
+  {
+    "name": "LangChain",
+    "github_repo": "langchain-ai/langchain",
+    "license": "MIT",
+    "category": "Scripts",
+    "description_ar": "ربط النماذج اللغوية بأدوات وبيانات",
+    "use_ar": "أتمتة الأفكار والسكريبتات",
+    "ready_on_vm": false
+  },
+  {
+    "name": "Ollama",
+    "github_repo": "ollama/ollama",
+    "license": "MIT",
+    "category": "Scripts",
+    "description_ar": "تشغيل نماذج لغوية محليًا",
+    "use_ar": "أفكار وسكريبتات بدون اشتراك",
+    "ready_on_vm": false
+  },
+  {
+    "name": "VoiceTut-TTS",
+    "github_repo": "mohammedaly22/VoiceTut-TTS",
+    "license": "Apache-2.0",
+    "category": "Audio",
+    "description_ar": "تعليق عربي مصري واستنساخ صوت",
+    "use_ar": "صوت ياسو المستنسخ",
+    "ready_on_vm": true
+  },
+  {
+    "name": "Piper",
+    "github_repo": "OHF-Voice/piper1-gpl",
+    "license": "GPL-3.0",
+    "category": "Audio",
+    "description_ar": "تحويل نص لصوت سريع محليًا",
+    "use_ar": "تعليق سريع",
+    "ready_on_vm": false
+  },
+  {
+    "name": "edge-tts",
+    "github_repo": "rany2/edge-tts",
+    "license": "LGPL-3.0",
+    "category": "Audio",
+    "description_ar": "تحويل نص لصوت عربي سريع",
+    "use_ar": "صوت الشورتس الحالي",
+    "ready_on_vm": true
+  },
+  {
+    "name": "Whisper",
+    "github_repo": "openai/whisper",
+    "license": "MIT",
+    "category": "Audio",
+    "description_ar": "تفريغ الصوت لنص",
+    "use_ar": "كابشن وتوقيت",
+    "ready_on_vm": false
+  },
+  {
+    "name": "faster-whisper",
+    "github_repo": "SYSTRAN/faster-whisper",
+    "license": "MIT",
+    "category": "Audio",
+    "description_ar": "نسخة أسرع من Whisper",
+    "use_ar": "تفريغ سريع",
+    "ready_on_vm": false
+  },
+  {
+    "name": "whisper.cpp",
+    "github_repo": "ggml-org/whisper.cpp",
+    "license": "MIT",
+    "category": "Audio",
+    "description_ar": "Whisper بدون بايثون",
+    "use_ar": "تفريغ خفيف",
+    "ready_on_vm": false
+  },
+  {
+    "name": "Demucs",
+    "github_repo": "facebookresearch/demucs",
+    "license": "MIT",
+    "category": "Audio",
+    "description_ar": "فصل الصوت عن الموسيقى",
+    "use_ar": "تنقية التسجيلات",
+    "ready_on_vm": false
+  },
+  {
+    "name": "DeepFilterNet",
+    "github_repo": "Rikorose/DeepFilterNet",
+    "license": "MIT/Apache-2.0",
+    "category": "Audio",
+    "description_ar": "إزالة ضوضاء الصوت",
+    "use_ar": "تحسين التعليق",
+    "ready_on_vm": false
+  },
+  {
+    "name": "ComfyUI",
+    "github_repo": "comfyanonymous/ComfyUI",
+    "license": "GPL-3.0",
+    "category": "Visuals",
+    "description_ar": "توليد صور بنماذج مفتوحة",
+    "use_ar": "مشاهد بصرية",
+    "ready_on_vm": false
+  },
+  {
+    "name": "InvokeAI",
+    "github_repo": "invoke-ai/InvokeAI",
+    "license": "Apache-2.0",
+    "category": "Visuals",
+    "description_ar": "واجهة توليد وتعديل صور",
+    "use_ar": "صور وغلافات",
+    "ready_on_vm": false
+  },
+  {
+    "name": "diffusers",
+    "github_repo": "huggingface/diffusers",
+    "license": "Apache-2.0",
+    "category": "Visuals",
+    "description_ar": "مكتبة نماذج توليد صور",
+    "use_ar": "توليد مشاهد برمجيًا",
+    "ready_on_vm": false
+  },
+  {
+    "name": "rembg",
+    "github_repo": "danielgatis/rembg",
+    "license": "MIT",
+    "category": "Visuals",
+    "description_ar": "إزالة خلفية الصور",
+    "use_ar": "قص عناصر الغلاف",
+    "ready_on_vm": false
+  },
+  {
+    "name": "OpenCV",
+    "github_repo": "opencv/opencv",
+    "license": "Apache-2.0",
+    "category": "Visuals",
+    "description_ar": "معالجة صور وفيديو",
+    "use_ar": "قص وفحص كادرات",
+    "ready_on_vm": true
+  },
+  {
+    "name": "FFmpeg",
+    "github_repo": "FFmpeg/FFmpeg",
+    "license": "LGPL-2.1+/GPL",
+    "category": "Video_Automation",
+    "description_ar": "قص ودمج وحرق كابشن",
+    "use_ar": "المونتاج والتصدير",
+    "ready_on_vm": true
+  },
+  {
+    "name": "MoviePy",
+    "github_repo": "Zulko/moviepy",
+    "license": "MIT",
+    "category": "Video_Automation",
+    "description_ar": "مونتاج برمجي ببايثون",
+    "use_ar": "تجميع مشاهد",
+    "ready_on_vm": false
+  },
+  {
+    "name": "Manim",
+    "github_repo": "ManimCommunity/manim",
+    "license": "MIT",
+    "category": "Video_Automation",
+    "description_ar": "أنيميشن شرحي بالكود",
+    "use_ar": "رسوم تعليمية",
+    "ready_on_vm": false
+  },
+  {
+    "name": "OpenTimelineIO",
+    "github_repo": "AcademySoftwareFoundation/OpenTimelineIO",
+    "license": "Apache-2.0",
+    "category": "Video_Automation",
+    "description_ar": "تبادل خطوط المونتاج",
+    "use_ar": "نقل المشاريع",
+    "ready_on_vm": false
+  },
+  {
+    "name": "pysubs2",
+    "github_repo": "tkarabela/pysubs2",
+    "license": "MIT",
+    "category": "Video_Automation",
+    "description_ar": "تحرير ملفات الترجمة",
+    "use_ar": "تعديل SRT/ASS",
+    "ready_on_vm": false
+  }
+]
